@@ -503,6 +503,17 @@ p {
   content: " ↗";
 }
 
+.project-actions {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: end;
+}
+
+.muted-link {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
 .method-rail {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -720,6 +731,10 @@ p {
 
   .project-item .text-link {
     white-space: normal;
+  }
+
+  .project-actions {
+    justify-items: start;
   }
 
   .site-footer {

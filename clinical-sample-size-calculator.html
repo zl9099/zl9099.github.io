@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="面向临床研究方案设计的在线样本量计算器，支持均值、率、生存、相关系数、诊断准确性和非劣效设计。">
+<meta name="theme-color" content="#07111f">
+<link rel="canonical" href="https://zl9099.github.io/clinical-sample-size-calculator.html">
+<title>临床研究样本量计算器｜深智药询</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{--bg:#07111f;--panel:#10233a;--panel2:#0b1b2e;--text:#edf5ff;--muted:#9fb3cb;--cyan:#59d9ff;--blue:#728dff;--green:#68e7aa;--gold:#ffc75d;--red:#ff8090;--line:#294a68}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:hidden}button,a,input,select{transition:color .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}button:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(75,208,250,.18)}button:active{transform:translateY(0)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(255,199,93,.85);outline-offset:3px}
+body{margin:0;overflow-x:hidden;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;line-height:1.65;background:radial-gradient(circle at 90% 6%,rgba(89,217,255,.12),transparent 25%),linear-gradient(180deg,#07111f,#0a1728 48%,#07111f)}
+.container{width:min(1220px,93vw);margin:auto}.hero{padding:44px 0 38px;border-bottom:1px solid rgba(255,255,255,.08)}.heroMeta{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:24px}.homeLink{display:inline-flex;align-items:center;gap:8px;color:#d8efff;text-decoration:none;font-weight:800}.homeLink:hover{color:var(--cyan)}.homeLink::before{content:'←';color:var(--gold);font-size:1.2rem}.metaLabel{font-size:.78rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.kicker{font-size:.8rem;letter-spacing:.14em;font-weight:800;color:var(--cyan)}h1{font-size:clamp(2.2rem,5vw,4.25rem);line-height:1.08;margin:.55rem 0 1rem}
+.hero p{max-width:920px;color:var(--muted);font-size:1.08rem}.heroGrid,.grid2,.grid3{display:grid;gap:18px}.heroGrid{grid-template-columns:1.2fr .8fr;margin-top:26px}.grid2{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(3,1fr)}
+.card,.panel,.result{background:linear-gradient(145deg,rgba(18,41,68,.97),rgba(11,27,47,.95));border:1px solid rgba(132,190,255,.18);border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.27);padding:22px}
+.logic{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.pill{background:#09233a;border:1px solid #2d536f;border-radius:999px;padding:8px 12px;font-weight:750}.arrow{color:var(--gold);font-weight:900}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}.stat{padding:15px;border-radius:14px;background:#0a1a2c;border:1px solid rgba(255,255,255,.06)}.stat b{display:block;font-size:1.45rem;color:var(--cyan)}
+nav{position:sticky;top:0;z-index:40;background:rgba(7,17,31,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}nav .container{display:flex;gap:7px;overflow:auto;padding:10px 0}nav a{white-space:nowrap;color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:9px;font-size:.91rem}nav a:hover{background:#122a43;color:#fff}nav a.homeNav{margin-left:auto;color:var(--gold)}
+main{padding:34px 0 80px}section{margin-bottom:46px;scroll-margin-top:72px}.head{display:flex;gap:15px;align-items:flex-start;margin-bottom:18px}.num{min-width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#06111c;font-weight:950}h2{font-size:clamp(1.55rem,3vw,2.35rem);margin:0;line-height:1.2}.sub{color:var(--muted);margin:.4rem 0 0}
+.common{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}label{display:block;color:#cbd9e8;font-size:.9rem;font-weight:700}input,select,button{font:inherit;border-radius:10px;border:1px solid #355b7a;background:#081624;color:#f2f8ff;padding:9px 10px}input,select{width:100%;margin-top:5px}input:focus,select:focus{outline:2px solid rgba(89,217,255,.35);border-color:var(--cyan)}
+button{cursor:pointer;border:0;background:linear-gradient(135deg,#6481ff,#4fd1fa);color:#06111c;font-weight:900;padding:11px 16px}button.secondary{background:#14304b;color:#e2efff;border:1px solid #355b7a}.help{font-size:.79rem;color:var(--muted);margin-top:4px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 14px}.tab{white-space:nowrap;background:#102742;color:#b8cadd;border:1px solid #2a4b68;padding:9px 13px}.tab.active{background:linear-gradient(135deg,#6682ff,#4bd0fa);color:#06111c}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.check{display:flex;align-items:center;gap:8px;margin-top:13px}.check input{width:auto;margin:0}.hidden{display:none!important}
+.callout,.warn,.good{margin-top:14px;padding:15px 17px;border-radius:14px}.callout{border-left:4px solid var(--cyan);background:rgba(89,217,255,.07)}.warn{border:1px solid rgba(255,128,144,.28);background:rgba(255,128,144,.07);color:#f3d4d9}.good{border:1px solid rgba(104,231,170,.26);background:rgba(104,231,170,.07)}
+.result{margin-top:18px;border-color:rgba(104,231,170,.25)}.resultTop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.resultActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.copyStatus{font-size:.82rem;color:var(--green);min-height:1.4em}.big{font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.08;font-weight:950;color:var(--green)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:16px}.metric{background:#081827;border:1px solid #2a4a67;border-radius:14px;padding:13px}.metric b{display:block;color:var(--muted);font-size:.8rem}.metric span{font-size:1.2rem;font-weight:850}
+.formula{background:#071522;border:1px solid #25435f;border-radius:14px;padding:14px 16px;margin-top:15px;overflow:auto}.small{font-size:.86rem;color:var(--muted)}
+canvas{width:100%;height:300px;display:block;background:#071522;border:1px solid #25435f;border-radius:15px}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.88rem;margin-top:8px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--cyan)}.dot.gold{background:var(--gold)}.dot.red{background:var(--red)}
+.formulaCard{background:linear-gradient(145deg,rgba(18,41,68,.97),rgba(11,27,47,.95));border:1px solid rgba(132,190,255,.18);border-radius:18px;padding:20px}.formulaCard h3{margin-top:0}.math{background:#071522;border:1px solid #25435f;border-radius:13px;padding:13px;overflow:auto}
+.table{overflow:auto;border-radius:15px;border:1px solid #294a68}table{width:100%;border-collapse:collapse;min-width:760px;background:#0b1c2f}th,td{padding:12px 13px;border-bottom:1px solid #223d57;text-align:left;vertical-align:top}th{background:#132d49}td{color:#c8d7e7}
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;align-items:center}.box{min-height:94px;padding:13px;border-radius:14px;background:#0f263e;border:1px solid #2a4c69;text-align:center;display:grid;place-items:center}.fa{text-align:center;color:var(--gold);font-size:1.35rem}
+footer{border-top:1px solid rgba(255,255,255,.08);padding:28px 0 52px;color:var(--muted)}.top{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#183650;border:1px solid #356184;text-decoration:none;color:#fff}
+@media(max-width:980px){.heroGrid,.grid2,.grid3{grid-template-columns:1fr}.common,.fields,.metrics{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr}.fa{transform:rotate(90deg)}}@media(max-width:620px){.heroMeta{align-items:flex-start;flex-direction:column;gap:8px}.common,.fields,.metrics{grid-template-columns:1fr}.hero{padding-top:30px}.resultActions{width:100%}.resultActions button{flex:1}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0!important;animation-duration:0!important}}
+@media print{nav,.tabs,button,.top{display:none!important}body{background:#fff;color:#000}.card,.panel,.result,.formulaCard{box-shadow:none;background:#fff;color:#000;border:1px solid #aaa}}
+</style>
+</head>
+<body>
+<a id="top"></a>
+<header class="hero"><div class="container">
+<div class="heroMeta"><a class="homeLink" href="https://zl9099.github.io/">返回深智药询主页</a><span class="metaLabel">Open clinical research tool</span></div>
+<div class="kicker">CLINICAL STUDY DESIGN · SAMPLE SIZE</div>
+<h1>临床研究样本量计算器</h1>
+<p>输入 α、β、预期效应量、标准差或事件率，即可得到基础样本量、失访调整后样本量、分组人数以及整群设计修正。每项结果均展示公式、代入过程和统计解释。</p>
+<div class="heroGrid">
+<div class="card"><h3>核心逻辑</h3><div class="logic"><span class="pill">控制假阳性 α</span><span class="arrow">→</span><span class="pill">控制假阴性 β</span><span class="arrow">→</span><span class="pill">设定效应 Δ</span><span class="arrow">→</span><span class="pill">估计变异 σ</span><span class="arrow">→</span><span class="pill">得到 n</span></div><div class="callout"><b>一句话：</b>效应越小、变异越大、α越严格、β越小，所需样本量越大。</div></div>
+<div class="card"><div class="stats"><div class="stat"><b>α</b>假阳性概率</div><div class="stat"><b>β</b>假阴性概率</div><div class="stat"><b>1−β</b>检验效能</div><div class="stat"><b>Δ</b>最小有意义差异</div></div></div>
+</div></div></header>
+
+<nav aria-label="计算器页面导航"><div class="container"><a href="#calc">计算器</a><a href="#visual">α与β示意</a><a href="#formula">底层公式</a><a href="#guide">选择指南</a><a href="#notes">注意事项</a><a class="homeNav" href="https://zl9099.github.io/">主页</a></div></nav>
+
+<main class="container">
+<section id="calc">
+<div class="head"><div class="num">01</div><div><h2>交互式样本量计算</h2><p class="sub">先设置共同参数，再选择研究设计；所有样本量均向上取整。</p></div></div>
+
+<div class="panel">
+<h3>共同参数</h3>
+<div class="common">
+<label>显著性水平 α<input id="alpha" type="number" value="0.05" min="0.0001" max="0.49" step="0.001"><div class="help">常用0.05</div></label>
+<label>Ⅱ类错误 β<input id="beta" type="number" value="0.20" min="0.001" max="0.49" step="0.01"><div class="help">β=0.20即效能80%</div></label>
+<label>检验方向<select id="sided"><option value="2">双侧检验</option><option value="1">单侧检验</option></select></label>
+<label>第2组/第1组分配比 r<input id="ratio" type="number" value="1" min="0.1" max="10" step="0.1"><div class="help">r=1表示1:1</div></label>
+<label>预计失访率（%）<input id="dropout" type="number" value="10" min="0" max="80" step="1"></label>
+</div>
+<div class="check"><input id="clusterOn" type="checkbox"><label for="clusterOn">启用整群/集群设计修正</label></div>
+<div id="clusterBox" class="common hidden" style="margin-top:12px">
+<label>平均每群人数 m<input id="m" type="number" value="20" min="2" step="1"></label>
+<label>组内相关系数 ICC<input id="icc" type="number" value="0.02" min="0" max="0.9" step="0.001"></label>
+<label>群大小变异系数 CV<input id="cv" type="number" value="0" min="0" max="2" step="0.05"><div class="help">群大小近似相等填0</div></label>
+</div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="panel">
+<h3 id="designTitle"></h3>
+<div id="designDesc" class="callout"></div>
+<div id="fields" class="fields" style="margin-top:15px"></div>
+<button type="button" onclick="calculate()" style="margin-top:15px">计算样本量</button>
+</div>
+
+<div class="result" aria-live="polite">
+<div class="resultTop"><div><div class="small">计算结果</div><div id="big" class="big">—</div><div id="resultTitle"></div></div><div class="resultActions"><button type="button" class="secondary" onclick="copyResult()">复制结果</button><button type="button" class="secondary" onclick="print()">打印</button><span id="copyStatus" class="copyStatus" role="status" aria-live="polite"></span></div></div>
+<div class="metrics">
+<div class="metric"><b>基础总样本量</b><span id="base">—</span></div>
+<div class="metric"><b>最终入组量</b><span id="final">—</span></div>
+<div class="metric"><b>第1组</b><span id="g1">—</span></div>
+<div class="metric"><b>第2组</b><span id="g2">—</span></div>
+<div class="metric"><b>检验效能</b><span id="power">—</span></div>
+<div class="metric"><b>临界值 zα</b><span id="za">—</span></div>
+<div class="metric"><b>临界值 zβ</b><span id="zb">—</span></div>
+<div class="metric"><b>设计效应 DE</b><span id="de">1.000</span></div>
+</div>
+<div id="formulaOut" class="formula">公式和代入过程将在这里显示。</div>
+<div id="explainOut" class="callout">解释说明将在这里显示。</div>
+<div id="warnOut" class="warn hidden"></div>
+</div>
+</section>
+
+<section id="visual">
+<div class="head"><div class="num">02</div><div><h2>α、β与样本量的直观示意</h2><p class="sub">两条分布越重叠，越容易误判；效应越小，就需要更多样本来压缩标准误。</p></div></div>
+<div class="grid2">
+<div class="card"><h3>原假设与备择假设</h3><canvas id="ab" width="720" height="360"></canvas><div class="legend"><span><i class="dot"></i>H₀</span><span><i class="dot gold"></i>H₁</span><span><i class="dot red"></i>临界线</span></div></div>
+<div class="card"><h3>效应量与样本量</h3><canvas id="curve" width="720" height="360"></canvas><div class="callout">在其他参数不变时，\(n\propto1/\Delta^2\)：效应减半，样本量约变为4倍。</div></div>
+</div>
+</section>
+
+<section id="formula">
+<div class="head"><div class="num">03</div><div><h2>底层公式</h2><p class="sub">大多数经典样本量公式都可以理解为“信号必须超过噪声与判定阈值”。</p></div></div>
+<div class="flow"><div class="box"><b>信号</b><br><span class="small">效应量 Δ</span></div><div class="fa">÷</div><div class="box"><b>噪声</b><br><span class="small">标准误 SE</span></div><div class="fa">→</div><div class="box"><b>Z统计量</b><br><span class="small">Δ / SE</span></div><div class="fa">→</div><div class="box"><b>超过阈值</b><br><span class="small">zα + zβ</span></div></div>
+<div class="grid3" style="margin-top:18px">
+<div class="formulaCard"><h3>两独立均值</h3><div class="math">\[
+n_1=\frac{(z_{1-\alpha/s}+z_{1-\beta})^2(\sigma_1^2+\sigma_2^2/r)}{\Delta^2},\quad n_2=rn_1
+\]</div><p>\(s=2\)为双侧，\(s=1\)为单侧。</p></div>
+<div class="formulaCard"><h3>配对均值</h3><div class="math">\[
+n=\frac{(z_{1-\alpha/s}+z_{1-\beta})^2\sigma_d^2}{\Delta^2}
+\]</div><p>关键输入是“差值的标准差”。</p></div>
+<div class="formulaCard"><h3>Log-rank事件数</h3><div class="math">\[
+D=\frac{(z_{1-\alpha/s}+z_{1-\beta})^2}{\pi_E\pi_C[\log(HR)]^2}
+\]</div><p>生存研究先计算事件数，再换算入组量。</p></div>
+<div class="formulaCard"><h3>失访修正</h3><div class="math">\[
+n_{\rm final}=\frac{n_{\rm base}}{1-L}
+\]</div><p>失访10%应除以0.90，而不是乘1.10。</p></div>
+<div class="formulaCard"><h3>整群设计效应</h3><div class="math">\[
+DE=1+\{(1+CV^2)m-1\}ICC
+\]</div><p>群内相似性降低有效信息量。</p></div>
+<div class="formulaCard"><h3>标准化效应量</h3><div class="math">\[
+d=\frac{\Delta}{\sigma}
+\]</div><p>效应量本质是“信号相对噪声的大小”。</p></div>
+</div>
+</section>
+
+<section id="guide">
+<div class="head"><div class="num">04</div><div><h2>选择哪个计算模块？</h2></div></div>
+<div class="table"><table><thead><tr><th>研究问题</th><th>模块</th><th>关键输入</th><th>常见错误</th></tr></thead><tbody>
+<tr><td>两种治疗比较血压、评分、实验室指标</td><td>两独立均值</td><td>均值差、两组SD</td><td>把统计差异当作临床重要差异</td></tr>
+<tr><td>同一对象治疗前后比较</td><td>配对均值</td><td>差值SD、平均差</td><td>误用单次测量SD</td></tr>
+<tr><td>比较治愈率、应答率、不良事件率</td><td>两独立率</td><td>两组预期率</td><td>基线率来自不相似人群</td></tr>
+<tr><td>验证某率是否不同于参考值</td><td>单样本率</td><td>参考率、预期率</td><td>忽略单侧/双侧</td></tr>
+<tr><td>死亡、复发、进展时间</td><td>生存/Log-rank</td><td>HR、事件比例</td><td>只规划人数，不保证事件数</td></tr>
+<tr><td>两个连续变量的相关性</td><td>相关系数</td><td>ρ₀、ρ₁</td><td>忽略非线性与离群值</td></tr>
+<tr><td>评价诊断试验</td><td>诊断准确性</td><td>Se、Sp、误差、患病率</td><td>只按敏感度规划</td></tr>
+<tr><td>证明新方案不劣于标准方案</td><td>均值非劣效</td><td>SD、预期差、非劣界值</td><td>边界无临床依据</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="notes">
+<div class="head"><div class="num">05</div><div><h2>使用时必须注意</h2></div></div>
+<div class="grid2">
+<div class="card"><h3>效应量不能乐观猜测</h3><p>预期效应越大，算出的样本量越小。应优先依据既往高质量研究、预实验或最小临床重要差异。</p></div>
+<div class="card"><h3>参数也有不确定性</h3><p>标准差、事件率、ICC和事件比例都是估计值，建议在多个合理情景下做敏感性分析。</p></div>
+<div class="card"><h3>样本量围绕主要结局</h3><p>必须围绕预先指定的主要结局、主要比较与主要分析模型计算，不能事后更换。</p></div>
+<div class="card"><h3>复杂设计需要模拟</h3><p>重复测量、多水平模型、稀有事件、适应性设计、复杂入组与删失过程，宜用R、PASS、nQuery或SAS复核。</p></div>
+</div>
+<div class="warn"><b>说明：</b>本计算器采用常用正态近似公式，适用于方案设计、教学和初步估算。正式临床试验仍需结合统计分析计划、监管要求和专业统计复核。</div>
+</section>
+</main>
+
+<footer><div class="container"><b>临床研究样本量计算器 · 交互教学版</b><br>所有计算均在本地浏览器完成，不上传数据。<br><a class="homeLink" href="https://zl9099.github.io/">返回深智药询主页</a></div></footer>
+<a class="top" href="#top">↑</a>
+
+<script>
+const designs={
+ twoMeans:{name:'两独立样本均值比较',desc:'适用于两组独立受试者的连续结局，例如血压、量表评分、实验室指标。',fields:[
+  ['sd1','第1组标准差 σ₁',10,.1],['sd2','第2组标准差 σ₂',10,.1],['delta','预期均值差 Δ',5,.1]]},
+ paired:{name:'配对均值比较',desc:'适用于同一对象治疗前后或匹配对象。关键参数是配对差值的标准差。',fields:[
+  ['sdDiff','差值标准差 σd',8,.1],['deltaP','预期平均差 Δ',4,.1]]},
+ twoProps:{name:'两独立样本率比较',desc:'适用于应答率、治愈率、不良事件率等二分类结局；比例请输入0至1的小数。',fields:[
+  ['p1','第1组事件率 p₁',.30,.01],['p2','第2组事件率 p₂',.45,.01]]},
+ oneProp:{name:'单样本率检验',desc:'用于检验总体率是否不同于某个参考率。',fields:[
+  ['p0','原假设率 p₀',.50,.01],['pAlt','预期真实率 p₁',.65,.01]]},
+ survival:{name:'生存结局 Log-rank设计',desc:'先计算所需终点事件数，再根据研究期间预计事件比例换算总入组量。',fields:[
+  ['hr','预期风险比 HR',.75,.01],['eventFrac','总体事件比例',.60,.01]]},
+ correlation:{name:'相关系数检验',desc:'使用Fisher z变换，检验相关系数从ρ₀到ρ₁的差异。',fields:[
+  ['rho0','原假设相关系数 ρ₀',0,.01],['rho1','预期相关系数 ρ₁',.30,.01]]},
+ diagnostic:{name:'诊断准确性精度设计',desc:'根据敏感度、特异度允许误差与患病率规划；该设计主要使用α，不使用β。',fields:[
+  ['se','预期敏感度 Se',.90,.01],['dse','敏感度允许误差 dSe',.05,.01],['sp','预期特异度 Sp',.85,.01],['dsp','特异度允许误差 dSp',.05,.01],['prev','目标人群患病率',.30,.01]]},
+ ni:{name:'两独立均值非劣效',desc:'方向标准化后，正差异表示试验组更优；非劣界值必须有充分临床依据。该模块固定采用单侧α。',fields:[
+  ['nisd1','第1组标准差 σ₁',10,.1],['nisd2','第2组标准差 σ₂',10,.1],['expected','预期差异 δ',0,.1],['margin','非劣界值 M',5,.1]]}
+};
+let active='twoMeans',lastText='';
+function invNorm(p){if(p<=0||p>=1)return NaN;const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-.00778489400243029,-.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[.00778469570904146,.32246712907004,2.445134137143,3.75440866190742],pl=.02425,ph=1-pl;let q,r;if(p<pl){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}if(p>ph){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}q=p-.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+const V=id=>parseFloat(document.getElementById(id).value),F=(x,n=3)=>Number.isFinite(x)?x.toFixed(n):'—',P=x=>(100*x).toFixed(1)+'%';
+function renderTabs(){const t=document.getElementById('tabs');t.innerHTML='';Object.entries(designs).forEach(([k,d])=>{const b=document.createElement('button');b.className='tab '+(k===active?'active':'');b.textContent=d.name;b.onclick=()=>{active=k;renderTabs();renderFields();calculate()};t.appendChild(b)})}
+function renderFields(){const d=designs[active];document.getElementById('designTitle').textContent=d.name;document.getElementById('designDesc').textContent=d.desc;const f=document.getElementById('fields');f.innerHTML='';d.fields.forEach(([id,label,val,step])=>{const l=document.createElement('label');l.innerHTML=label+`<input id="${id}" type="number" value="${val}" step="${step}">`;f.appendChild(l)});f.querySelectorAll('input').forEach(input=>input.addEventListener('change',calculate))}
+function common(forceOne=false){const alpha=V('alpha'),beta=V('beta'),s=forceOne?1:V('sided'),r=V('ratio'),loss=V('dropout')/100;if(!(alpha>0&&alpha<.5))throw Error('α必须在0与0.5之间');if(!(beta>0&&beta<.5))throw Error('β必须在0与0.5之间');if(!(r>0))throw Error('分配比必须大于0');if(!(loss>=0&&loss<.9))throw Error('失访率必须小于90%');return{alpha,beta,s,r,loss,za:invNorm(1-alpha/s),zb:invNorm(1-beta),power:1-beta}}
+function designEffect(){if(!document.getElementById('clusterOn').checked)return{de:1,m:null};const m=V('m'),icc=V('icc'),cv=V('cv');if(!(m>=2&&icc>=0&&icc<1&&cv>=0))throw Error('整群参数不合法');return{de:1+(((1+cv*cv)*m)-1)*icc,m}}
+function alloc(n1,n2,c){const q=designEffect();if(n2==null){let a=Math.ceil(n1*q.de/(1-c.loss));if(q.m)a=Math.ceil(a/q.m)*q.m;return{base:Math.ceil(n1),final:a,g1:a,g2:null,de:q.de,clusters:q.m?Math.ceil(a/q.m):null}}let a1=Math.ceil(n1*q.de/(1-c.loss)),a2=Math.ceil(n2*q.de/(1-c.loss));if(q.m){a1=Math.ceil(a1/q.m)*q.m;a2=Math.ceil(a2/q.m)*q.m}return{base:Math.ceil(n1)+Math.ceil(n2),final:a1+a2,g1:a1,g2:a2,de:q.de,clusters:q.m?Math.ceil((a1+a2)/q.m):null}}
+function validProb(x,n){if(!(x>0&&x<1))throw Error(n+'必须在0与1之间')}
+function show(title,a,c,formula,explain,warn=''){document.getElementById('big').textContent=a.final+' 例';document.getElementById('resultTitle').textContent=title+(a.clusters?'；约 '+a.clusters+'个集群':'');document.getElementById('base').textContent=a.base;document.getElementById('final').textContent=a.final;document.getElementById('g1').textContent=a.g1??'—';document.getElementById('g2').textContent=a.g2??'—';document.getElementById('power').textContent=P(c.power);document.getElementById('za').textContent=F(c.za);document.getElementById('zb').textContent=F(c.zb);document.getElementById('de').textContent=F(a.de);document.getElementById('formulaOut').innerHTML=formula;document.getElementById('explainOut').innerHTML=explain;const w=document.getElementById('warnOut');w.textContent=warn;w.classList.toggle('hidden',!warn);lastText=`${title}\n最终样本量：${a.final}\n基础样本量：${a.base}\n第1组：${a.g1??'—'}\n第2组：${a.g2??'—'}\n效能：${P(c.power)}\nzα=${F(c.za)}，zβ=${F(c.zb)}\n设计效应=${F(a.de)}`;if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([document.getElementById('formulaOut')]);drawAB()}
+function calculate(){try{
+if(active==='twoMeans'){const c=common(),s1=V('sd1'),s2=V('sd2'),d=Math.abs(V('delta'));if(!(s1>0&&s2>0&&d>0))throw Error('标准差和均值差必须大于0');const n1=(c.za+c.zb)**2*(s1*s1+s2*s2/c.r)/(d*d),n2=c.r*n1;show('两独立样本均值比较',alloc(n1,n2,c),c,`\\[n_1=\\frac{(${F(c.za)}+${F(c.zb)})^2(${s1}^2+${s2}^2/${c.r})}{${d}^2}=${F(n1,2)},\\quad n_2=${F(n2,2)}\\]`,`为检出均值差 ${d}，基础样本约为第1组 ${Math.ceil(n1)} 例、第2组 ${Math.ceil(n2)} 例。`)}
+else if(active==='paired'){const c=common(),sd=V('sdDiff'),d=Math.abs(V('deltaP'));if(!(sd>0&&d>0))throw Error('参数必须大于0');const n=((c.za+c.zb)*sd/d)**2;show('配对均值比较',alloc(n,null,c),c,`\\[n=\\frac{(${F(c.za)}+${F(c.zb)})^2\\times${sd}^2}{${d}^2}=${F(n,2)}\\]`,`需要约 ${Math.ceil(n)} 对完整配对观察；关键输入是配对差值的标准差。`)}
+else if(active==='twoProps'){const c=common(),p1=V('p1'),p2=V('p2');validProb(p1,'p₁');validProb(p2,'p₂');const d=Math.abs(p1-p2);if(!d)throw Error('两组率不能相同');const pb=(p1+c.r*p2)/(1+c.r),n1=(c.za*Math.sqrt((1+1/c.r)*pb*(1-pb))+c.zb*Math.sqrt(p1*(1-p1)+p2*(1-p2)/c.r))**2/(d*d),n2=c.r*n1;show('两独立样本率比较',alloc(n1,n2,c),c,`\\[\\bar p=\\frac{${p1}+${c.r}\\times${p2}}{1+${c.r}}=${F(pb)}\\]\\[n_1=\\frac{[z_\\alpha\\sqrt{(1+1/r)\\bar p(1-\\bar p)}+z_\\beta\\sqrt{p_1(1-p_1)+p_2(1-p_2)/r}]^2}{(p_1-p_2)^2}=${F(n1,2)}\\]`,`目标是检出事件率 ${P(p1)} 与 ${P(p2)} 的绝对差 ${P(d)}。`)}
+else if(active==='oneProp'){const c=common(),p0=V('p0'),p1=V('pAlt');validProb(p0,'p₀');validProb(p1,'p₁');const d=Math.abs(p1-p0);if(!d)throw Error('p₀与p₁不能相同');const n=(c.za*Math.sqrt(p0*(1-p0))+c.zb*Math.sqrt(p1*(1-p1)))**2/(d*d);show('单样本率检验',alloc(n,null,c),c,`\\[n=\\frac{[z_\\alpha\\sqrt{p_0(1-p_0)}+z_\\beta\\sqrt{p_1(1-p_1)}]^2}{(p_1-p_0)^2}=${F(n,2)}\\]`,`用于检验总体率是否从 ${P(p0)} 改变到 ${P(p1)}。`)}
+else if(active==='survival'){const c=common(),hr=V('hr'),e=V('eventFrac');if(!(hr>0)||hr===1)throw Error('HR必须大于0且不能等于1');validProb(e,'事件比例');const pe=1/(1+c.r),pc=c.r/(1+c.r),D=(c.za+c.zb)**2/(pe*pc*Math.log(hr)**2),N=D/e,n1=N/(1+c.r),n2=N-n1;show('生存结局Log-rank设计',alloc(n1,n2,c),c,`\\[D=\\frac{(${F(c.za)}+${F(c.zb)})^2}{${F(pe)}\\times${F(pc)}\\times[\\log(${hr})]^2}=${F(D,1)}\\text{个事件}\\]\\[N=D/${e}=${F(N,1)}\\]`,`需要约 ${Math.ceil(D)} 个主要终点事件；按事件比例 ${P(e)} 换算入组量。`,'复杂入组期、删失、交叉治疗和非比例风险应使用专门软件或模拟。')}
+else if(active==='correlation'){const c=common(),r0=V('rho0'),r1=V('rho1');if(!(Math.abs(r0)<1&&Math.abs(r1)<1))throw Error('相关系数必须在-1与1之间');const at=x=>.5*Math.log((1+x)/(1-x)),dz=Math.abs(at(r1)-at(r0));if(!dz)throw Error('ρ₀与ρ₁不能相同');const n=((c.za+c.zb)/dz)**2+3;show('相关系数检验',alloc(n,null,c),c,`\\[z(\\rho)=\\tfrac12\\log\\frac{1+\\rho}{1-\\rho}\\]\\[n=\\left[\\frac{${F(c.za)}+${F(c.zb)}}{|z(${r1})-z(${r0})|}\\right]^2+3=${F(n,2)}\\]`,`使用Fisher z变换检验相关系数从 ${r0} 到 ${r1} 的差异。`)}
+else if(active==='diagnostic'){const c=common();c.s=2;c.za=invNorm(1-c.alpha/2);const se=V('se'),dse=V('dse'),sp=V('sp'),dsp=V('dsp'),prev=V('prev');validProb(se,'Se');validProb(sp,'Sp');validProb(prev,'患病率');if(!(dse>0&&dsp>0))throw Error('允许误差必须大于0');const nc=c.za*c.za*se*(1-se)/(dse*dse),nn=c.za*c.za*sp*(1-sp)/(dsp*dsp),N=Math.max(nc/prev,nn/(1-prev));show('诊断准确性精度设计',alloc(N,null,c),c,`\\[n_{病例}=\\frac{z^2Se(1-Se)}{d_{Se}^2}=${F(nc,1)},\\quad n_{非病例}=\\frac{z^2Sp(1-Sp)}{d_{Sp}^2}=${F(nn,1)}\\]\\[N=\\max(n_{病例}/Prev,n_{非病例}/(1-Prev))=${F(N,1)}\\]`,`至少需要约 ${Math.ceil(nc)} 名病例和 ${Math.ceil(nn)} 名非病例；本模块主要由α与允许误差控制，不使用β。`,'若采用固定病例数与非病例数的病例-对照式抽样，应分别按病例与非病例数量规划。')}
+else if(active==='ni'){const c=common(true),s1=V('nisd1'),s2=V('nisd2'),d=V('expected'),M=V('margin'),gap=d+M;if(!(s1>0&&s2>0&&M>0&&gap>0))throw Error('非劣效参数不合法');const n1=(c.za+c.zb)**2*(s1*s1+s2*s2/c.r)/(gap*gap),n2=c.r*n1;show('两独立均值非劣效设计',alloc(n1,n2,c),c,`\\[H_0:\\delta\\le-M,\\quad H_1:\\delta>-M\\]\\[n_1=\\frac{(${F(c.za)}+${F(c.zb)})^2(${s1}^2+${s2}^2/${c.r})}{(${d}+${M})^2}=${F(n1,2)}\\]`,`采用单侧α。预期差异δ=${d}，非劣界值M=${M}，距原假设边界为δ+M=${F(gap,2)}。`,'非劣界值不能为了减少样本量而随意放宽；正式研究通常同时报告ITT与PP分析。')}
+}catch(e){document.getElementById('big').textContent='参数错误';document.getElementById('resultTitle').textContent=e.message;document.getElementById('warnOut').textContent=e.message;document.getElementById('warnOut').classList.remove('hidden')}}
+function copyResult(){if(!lastText)return;const status=document.getElementById('copyStatus');const done=()=>{status.textContent='已复制';setTimeout(()=>status.textContent='',1800)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(lastText).then(done).catch(()=>fallbackCopy(done))}else fallbackCopy(done)}
+function fallbackCopy(done){const area=document.createElement('textarea');area.value=lastText;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{document.execCommand('copy');done()}finally{area.remove()}}
+document.getElementById('clusterOn').onchange=e=>{document.getElementById('clusterBox').classList.toggle('hidden',!e.target.checked);calculate()};
+['alpha','beta','sided','ratio','dropout','m','icc','cv'].forEach(id=>document.getElementById(id).addEventListener('change',calculate));
+function pdf(x,mu){return Math.exp(-.5*(x-mu)**2)/Math.sqrt(2*Math.PI)}
+function drawAB(){const c=document.getElementById('ab'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);let a=Math.min(Math.max(V('alpha')||.05,.001),.2),b=Math.min(Math.max(V('beta')||.2,.01),.49),s=V('sided')||2,za=invNorm(1-a/s),zb=invNorm(1-b),mu=za+zb,xmin=-3.5,xmax=Math.max(6,mu+3.2),base=300;const X=v=>48+(v-xmin)/(xmax-xmin)*(W-76),Y=(v,m)=>base-pdf(v,m)*540;x.strokeStyle='#31516c';x.beginPath();x.moveTo(44,base);x.lineTo(W-24,base);x.stroke();x.setLineDash([6,5]);x.strokeStyle='#ff8090';x.lineWidth=2;x.beginPath();x.moveTo(X(za),38);x.lineTo(X(za),base);x.stroke();x.setLineDash([]);function curve(m,col){x.strokeStyle=col;x.lineWidth=3;x.beginPath();for(let i=0;i<=500;i++){let v=xmin+(xmax-xmin)*i/500,y=Y(v,m);i?x.lineTo(X(v),y):x.moveTo(X(v),y)}x.stroke()}curve(0,'#59d9ff');curve(mu,'#ffc75d');x.fillStyle='#edf5ff';x.font='18px sans-serif';x.fillText('H₀',X(0)-10,70);x.fillText('H₁',X(mu)-10,70);x.fillStyle='#ff9baa';x.font='14px sans-serif';x.fillText('临界值',X(za)-22,28);x.fillStyle='#9fb3cb';x.fillText(`α=${a.toFixed(3)}  β=${b.toFixed(3)}  Power=${(1-b).toFixed(2)}`,48,332)}
+function drawCurve(){const c=document.getElementById('curve'),x=c.getContext('2d'),W=c.width,H=c.height,left=62,right=28,top=30,base=306,Y=v=>base-v/4.1*(base-top),X=v=>left+(v-.5)/1.5*(W-left-right);x.clearRect(0,0,W,H);x.strokeStyle='#31516c';x.beginPath();x.moveTo(left,top);x.lineTo(left,base);x.lineTo(W-right,base);x.stroke();x.strokeStyle='#68e7aa';x.lineWidth=3;x.beginPath();for(let i=0;i<=100;i++){let v=.5+1.5*i/100,y=Y(1/(v*v));i?x.lineTo(X(v),y):x.moveTo(X(v),y)}x.stroke();x.fillStyle='#dceaff';x.font='14px sans-serif';[.5,1,1.5,2].forEach(v=>x.fillText(v.toFixed(1),X(v)-8,330));[1,2,3,4].forEach(v=>x.fillText(String(v),36,Y(v)+5));x.fillStyle='#9fb3cb';x.fillText('相对效应量',W/2-35,352);x.fillText('Δ减半 → n约4倍',W-190,45)}
+window.onload=()=>{renderTabs();renderFields();drawAB();drawCurve();calculate()};
+</script>
+</body></html>
